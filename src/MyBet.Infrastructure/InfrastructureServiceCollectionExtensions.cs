@@ -36,7 +36,7 @@ namespace MyBet.Infrastructure
             services.AddHttpClient(LifecycleClientName, ConfigureClient);
             services.AddSingleton(sp => new OllamaLifecycle(
                 sp.GetRequiredService<IHttpClientFactory>().CreateClient(LifecycleClientName),
-                sp.GetRequiredService<IOptions<OllamaOptions>>(),
+                sp.GetRequiredService<IOptionsMonitor<OllamaOptions>>(),
                 sp.GetRequiredService<ILogger<OllamaLifecycle>>()));
 
             services.AddHttpClient<ISlipExtractor, OllamaSlipExtractor>(ConfigureClient);

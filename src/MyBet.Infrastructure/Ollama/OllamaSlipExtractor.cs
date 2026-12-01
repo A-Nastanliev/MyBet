@@ -17,13 +17,13 @@ namespace MyBet.Infrastructure.Ollama
         };
 
         private readonly HttpClient _http;
-        private readonly OllamaOptions _options;
+        private readonly IOptionsMonitor<OllamaOptions> _options;
         private readonly OllamaLifecycle _lifecycle;
 
-        public OllamaSlipExtractor(HttpClient http, IOptions<OllamaOptions> options, OllamaLifecycle lifecycle)
+        public OllamaSlipExtractor(HttpClient http, IOptionsMonitor<OllamaOptions> options, OllamaLifecycle lifecycle)
         {
             _http = http;
-            _options = options.Value;
+            _options = options;
             _lifecycle = lifecycle;
         }
 
@@ -31,22 +31,24 @@ namespace MyBet.Infrastructure.Ollama
         {
             await _lifecycle.EnsureStartedAsync(ct);
 
+            var options = _options.CurrentValue;
+
             var request = new
             {
-                model = _options.Model,
+                model = options.Model,
                 stream = false,
-                keep_alive = _options.KeepAlive,
+                keep_alive = options.KeepAlive,
                 format = OllamaSlipSchema.Value,
-                options = new { num_ctx = _options.NumCtx, temperature = 0 },
+                options = new { num_ctx = options.NumCtx, temperature = 0 },
                 messages = new[]
                 {
-                new
-                {
-                    role = "user",
-                    content = OllamaPrompt.Text,
-                    images = new[] { Convert.ToBase64String(imageBytes) }
+                    new
+                    {
+                        role = "user",
+                        content = OllamaPrompt.Text,
+                        images = new[] { Convert.ToBase64String(imageBytes) }
+                    }
                 }
-            }
             };
 
             using var response = await _http.PostAsJsonAsync("/api/chat", request, ct);

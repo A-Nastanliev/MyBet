@@ -4,5 +4,9 @@
   <Project Path="src/MyBet.Domain/MyBet.Domain.csproj" />
   <Project Path="src/MyBet.Infrastructure/MyBet.Infrastructure.csproj" />
   <Project Path="src/MyBet.Persistence/MyBet.Persistence.csproj" />
+  <Project Path="src/MyBet.WinUi/MyBet.WinUi.csproj" Id="d76c6b76-1e10-4b9e-975c-95bfba3a9bd2">
+    <Platform Project="x64" />
+    <Deploy />
+  </Project>
   <Project Path="tests/MyBet.Tests/MyBet.Tests.csproj" />
 </Solution>

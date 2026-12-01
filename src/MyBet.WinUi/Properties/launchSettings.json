@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "MyBet.WinUi (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "MyBet.WinUi (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

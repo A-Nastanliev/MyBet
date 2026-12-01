@@ -12,32 +12,34 @@ namespace MyBet.Infrastructure.Ollama
     public sealed class OllamaLifecycle : IAsyncDisposable
     {
         private readonly HttpClient _http;
-        private readonly OllamaOptions _options;
+        private readonly IOptionsMonitor<OllamaOptions> _options;
         private readonly ILogger<OllamaLifecycle> _logger;
         private readonly SemaphoreSlim _gate = new(1, 1);
 
         private Process? _process;
-        private bool _started;
-        private bool _modelLoaded;
+        private bool _serverReady;
+        private string? _loadedModel;
         private bool _disposed;
 
-        public OllamaLifecycle(HttpClient http, IOptions<OllamaOptions> options, ILogger<OllamaLifecycle> logger)
+        public OllamaLifecycle(HttpClient http, IOptionsMonitor<OllamaOptions> options, ILogger<OllamaLifecycle> logger)
         {
             _http = http;
-            _options = options.Value;
+            _options = options;
             _logger = logger;
         }
 
-        public async Task EnsureStartedAsync(CancellationToken ct = default)
+        private OllamaOptions Options => _options.CurrentValue;
+
+        public bool IsInstalled => ResolveExecutable() is not null;
+
+        public async Task EnsureServerAsync(CancellationToken ct = default)
         {
-            if (_started || !_options.ManageLifecycle) return;
+            if (!Options.ManageLifecycle) return;
 
             await _gate.WaitAsync(ct);
             try
             {
-                if (_started) return;
-                await StartAsync(ct);
-                _started = true;
+                await StartServerAsync(ct);
             }
             finally
             {
@@ -45,23 +47,54 @@ namespace MyBet.Infrastructure.Ollama
             }
         }
 
-        private async Task StartAsync(CancellationToken ct)
+        public async Task EnsureStartedAsync(CancellationToken ct = default)
         {
-            if (await IsServerUpAsync(ct))
+            var options = Options;
+            if (!options.ManageLifecycle) return;
+            if (_serverReady && _loadedModel == options.Model) return;
+
+            await _gate.WaitAsync(ct);
+            try
             {
-                _logger.LogInformation("Ollama is already running (will be left running).");
+                await StartServerAsync(ct);
+                _serverReady = true;
+
+                if (_loadedModel != options.Model)
+                    await SwitchModelAsync(options, ct);
             }
-            else
+            finally
             {
-                _logger.LogInformation("Starting Ollama...");
-                StartServerProcess();
-                await WaitForServerAsync(ct);
+                _gate.Release();
+            }
+        }
+
+        private async Task StartServerAsync(CancellationToken ct)
+        {
+            if (_process is { HasExited: false } || await IsServerUpAsync(ct))
+            {
+                _logger.LogInformation("Ollama is already running.");
+                return;
             }
 
-            await EnsureModelInstalledAsync(ct);
+            _logger.LogInformation("Starting Ollama...");
+            StartServerProcess();
+            await WaitForServerAsync(ct);
+        }
 
-            _logger.LogInformation("Loading model {Model}...", _options.Model);
-            await LoadModelAsync(ct);
+        private async Task SwitchModelAsync(OllamaOptions options, CancellationToken ct)
+        {
+            await EnsureModelInstalledAsync(options.Model, ct);
+
+            if (_loadedModel is not null)
+            {
+                _logger.LogInformation("Unloading model {Model}...", _loadedModel);
+                await UnloadModelAsync(_loadedModel, ct);
+                _loadedModel = null;
+            }
+
+            _logger.LogInformation("Loading model {Model}...", options.Model);
+            await LoadModelAsync(options, ct);
+            _loadedModel = options.Model;
             _logger.LogInformation("Ollama ready.");
         }
 
@@ -70,7 +103,7 @@ namespace MyBet.Infrastructure.Ollama
             if (_disposed) return;
             _disposed = true;
 
-            if (!_options.ManageLifecycle) return;
+            if (!Options.ManageLifecycle) return;
 
             try
             {
@@ -81,12 +114,11 @@ namespace MyBet.Infrastructure.Ollama
                     using var exitCts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                     await _process.WaitForExitAsync(exitCts.Token);
                 }
-                else if (_modelLoaded)
+                else if (_loadedModel is not null)
                 {
                     _logger.LogInformation("Unloading model...");
                     using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                    await _http.PostAsJsonAsync("/api/generate",
-                        new { model = _options.Model, keep_alive = 0 }, cts.Token);
+                    await UnloadModelAsync(_loadedModel, cts.Token);
                 }
             }
             catch (Exception ex)
@@ -128,7 +160,7 @@ namespace MyBet.Infrastructure.Ollama
                 RedirectStandardError = true
             };
 
-            var uri = new Uri(_options.BaseUrl);
+            var uri = new Uri(Options.BaseUrl);
             psi.Environment["OLLAMA_HOST"] = $"{uri.Host}:{uri.Port}";
 
             _process = Process.Start(psi)
@@ -142,8 +174,9 @@ namespace MyBet.Infrastructure.Ollama
 
         private string? ResolveExecutable()
         {
-            if (!string.IsNullOrWhiteSpace(_options.ExecutablePath))
-                return File.Exists(_options.ExecutablePath) ? _options.ExecutablePath : null;
+            var configured = Options.ExecutablePath;
+            if (!string.IsNullOrWhiteSpace(configured))
+                return File.Exists(configured) ? configured : null;
 
             var names = OperatingSystem.IsWindows() ? new[] { "ollama.exe" } : new[] { "ollama" };
             var pathDirs = (Environment.GetEnvironmentVariable("PATH") ?? "")
@@ -168,7 +201,8 @@ namespace MyBet.Infrastructure.Ollama
 
         private async Task WaitForServerAsync(CancellationToken ct)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(_options.StartupTimeoutSeconds);
+            var timeout = Options.StartupTimeoutSeconds;
+            var deadline = DateTime.UtcNow.AddSeconds(timeout);
 
             while (DateTime.UtcNow < deadline)
             {
@@ -179,16 +213,15 @@ namespace MyBet.Infrastructure.Ollama
                 await Task.Delay(500, ct);
             }
 
-            throw new TimeoutException($"Ollama did not respond within {_options.StartupTimeoutSeconds} seconds.");
+            throw new TimeoutException($"Ollama did not respond within {timeout} seconds.");
         }
 
-        private async Task EnsureModelInstalledAsync(CancellationToken ct)
+        private async Task EnsureModelInstalledAsync(string wanted, CancellationToken ct)
         {
             using var response = await _http.GetAsync("/api/tags", ct);
             response.EnsureSuccessStatusCode();
 
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            var wanted = _options.Model;
             var wantedLatest = wanted.Contains(':') ? wanted : wanted + ":latest";
 
             var installed = doc.RootElement.TryGetProperty("models", out var models)
@@ -203,17 +236,22 @@ namespace MyBet.Infrastructure.Ollama
                     $"Model '{wanted}' is not installed. Run: ollama pull {wanted}");
         }
 
-        private async Task LoadModelAsync(CancellationToken ct)
+        private async Task LoadModelAsync(OllamaOptions options, CancellationToken ct)
         {
             using var response = await _http.PostAsJsonAsync("/api/generate", new
             {
-                model = _options.Model,
-                keep_alive = _options.KeepAlive,
-                options = new { num_ctx = _options.NumCtx }
+                model = options.Model,
+                keep_alive = options.KeepAlive,
+                options = new { num_ctx = options.NumCtx }
             }, ct);
 
             response.EnsureSuccessStatusCode();
-            _modelLoaded = true;
+        }
+
+        private async Task UnloadModelAsync(string model, CancellationToken ct)
+        {
+            using var response = await _http.PostAsJsonAsync("/api/generate",
+                new { model, keep_alive = 0 }, ct);
         }
     }
 }
