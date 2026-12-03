@@ -8,8 +8,6 @@ namespace MyBet.WinUi.Views
     {
         public SettingsViewModel ViewModel { get; }
 
-        public static double ToOpacity(bool visible) => visible ? 1 : 0;
-
         public SettingsPanel()
         {
             ViewModel = App.Host.Services.GetRequiredService<SettingsViewModel>();

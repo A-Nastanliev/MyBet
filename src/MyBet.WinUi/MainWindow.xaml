@@ -62,10 +62,7 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="{ThemeResource OverlayCornerRadius}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Name="DataDirText" IsTextSelectionEnabled="True" />
-                            <TextBlock x:Name="DbText" IsTextSelectionEnabled="True" />
-                        </StackPanel>
+                        <views:HomeFolderPanel />
                     </Border>
                 </Grid>
             </Grid>

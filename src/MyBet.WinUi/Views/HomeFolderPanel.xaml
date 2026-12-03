@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MyBet.WinUi.Views.HomeFolderPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:behaviors="using:MyBet.WinUi.Behaviors">
+
+    <StackPanel Spacing="8">
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Home folder"
+                           Style="{ThemeResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.DisplayFolder, Mode=OneWay}"
+                           TextTrimming="CharacterEllipsis"
+                           ToolTipService.ToolTip="{x:Bind ViewModel.DisplayFolder, Mode=OneWay}"
+                           AutomationProperties.AutomationId="TxtHomeFolder" />
+            </StackPanel>
+
+            <Button Grid.Column="1" Content="Change folder"
+                    Command="{x:Bind ViewModel.ChangeFolderCommand}"
+                    IsEnabled="{x:Bind ViewModel.CanChangeFolder, Mode=OneWay}"
+                    AutomationProperties.AutomationId="BtnChangeFolsder" />
+        </Grid>
+
+        <InfoBar Severity="Warning"
+                 Title="Clear the database?"
+                 Message="{x:Bind ViewModel.WipeMessage, Mode=OneWay}"
+                 IsOpen="{x:Bind ViewModel.IsWipePending, Mode=OneWay}"
+                 IsClosable="False"
+                 AutomationProperties.AutomationId="InfoWipeConfirm">
+            <InfoBar.Content>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                    <Button Content="Clear database and switch"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Command="{x:Bind ViewModel.ConfirmWipeCommand}"
+                            AutomationProperties.AutomationId="BtnConfirmWipe" />
+                    <Button Content="Cancel"
+                            Command="{x:Bind ViewModel.CancelWipeCommand}"
+                            AutomationProperties.AutomationId="BtnCancelWipe" />
+                </StackPanel>
+            </InfoBar.Content>
+        </InfoBar>
+
+        <TextBlock Text="{x:Bind ViewModel.Status.Text, Mode=OneWay}"
+                   behaviors:Fade.IsShown="{x:Bind ViewModel.Status.IsShown, Mode=OneWay}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="TxtHomeFolderStatus" />
+    </StackPanel>
+</UserControl>

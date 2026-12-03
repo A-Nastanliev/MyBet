@@ -1,4 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
+using MyBet.WinUi.Services;
 using System.IO;
 
 namespace MyBet.WinUi;
@@ -12,10 +14,6 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
-        var db = Path.Combine(App.DataDirectory, "mybet.db");
-        DataDirText.Text = $"Data folder: {App.DataDirectory}";
-        DbText.Text = File.Exists(db)
-            ? $"mybet.db found, {new FileInfo(db).Length:N0} bytes"
-            : "mybet.db NOT found";
+        App.Host.Services.GetRequiredService<FolderPickerService>().Attach(AppWindow.Id);
     }
 }

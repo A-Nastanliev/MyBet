@@ -3,7 +3,7 @@
     x:Class="MyBet.WinUi.Views.SettingsPanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:MyBet.WinUi.Views"
+    xmlns:behaviors="using:MyBet.WinUi.Behaviors"
     xmlns:ollama="using:MyBet.Infrastructure.Ollama">
 
     <StackPanel Width="340" Spacing="12">
@@ -69,12 +69,9 @@
 
                 <TextBlock Grid.Column="0" Text="Saved"
                            HorizontalAlignment="Right" VerticalAlignment="Center"
-                           Opacity="{x:Bind local:SettingsPanel.ToOpacity(ViewModel.IsSavedVisible), Mode=OneWay}"
-                           AutomationProperties.AutomationId="TxtSaved">
-                    <TextBlock.OpacityTransition>
-                        <ScalarTransition Duration="0:0:0.4" />
-                    </TextBlock.OpacityTransition>
-                </TextBlock>
+                           behaviors:Fade.IsShown="{x:Bind ViewModel.Saved.IsShown, Mode=OneWay}"
+                           behaviors:Fade.DurationMs="150"
+                           AutomationProperties.AutomationId="TxtSaved" />
 
                 <Button Grid.Column="1" Style="{StaticResource AccentButtonStyle}"
                         Command="{x:Bind ViewModel.SaveCommand}"

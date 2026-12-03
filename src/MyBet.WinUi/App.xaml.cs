@@ -7,6 +7,7 @@ using MyBet.Application;
 using MyBet.Infrastructure;
 using MyBet.Infrastructure.Ollama;
 using MyBet.Persistence;
+using MyBet.WinUi.Services;
 using MyBet.WinUi.Settings;
 using MyBet.WinUi.ViewModels;
 using System;
@@ -51,7 +52,9 @@ public partial class App : Microsoft.UI.Xaml.Application
 
         builder.Services.AddHttpClient<OllamaModelCatalog>((sp, client) =>
             client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<OllamaOptions>>().Value.BaseUrl));
+        builder.Services.AddSingleton<FolderPickerService>();
         builder.Services.AddTransient<SettingsViewModel>();
+        builder.Services.AddTransient<HomeFolderViewModel>();
 
         Host = builder.Build();
     }

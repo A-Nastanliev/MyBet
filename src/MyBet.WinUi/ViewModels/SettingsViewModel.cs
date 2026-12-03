@@ -8,30 +8,13 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace MyBet.WinUi.ViewModels
 {
     public partial class SettingsViewModel : ObservableObject
     {
-        private const string OllamaDownloadUrl = "https://ollama.com/download";
-
-        private readonly OllamaModelCatalog _catalog;
-        private readonly OllamaLifecycle _lifecycle;
-        private readonly IOptionsMonitor<OllamaOptions> _options;
-        private CancellationTokenSource? _savedCts;
-
-        public SettingsViewModel(
-            OllamaModelCatalog catalog,
-            OllamaLifecycle lifecycle,
-            IOptionsMonitor<OllamaOptions> options)
-        {
-            _catalog = catalog;
-            _lifecycle = lifecycle;
-            _options = options;
-            StatusMessage = "";
-        }
+        public TransientMessage Saved { get; } = new(TimeSpan.FromSeconds(1));
 
         public ObservableCollection<OllamaModelInfo> Models { get; } = [];
 
@@ -51,10 +34,20 @@ namespace MyBet.WinUi.ViewModels
         public partial bool IsOllamaMissing { get; set; }
 
         [ObservableProperty]
-        public partial bool IsSavedVisible { get; set; }
-
-        [ObservableProperty]
         public partial string StatusMessage { get; set; }
+
+        private const string OllamaDownloadUrl = "https://ollama.com/download";
+        private readonly OllamaModelCatalog _catalog;
+        private readonly OllamaLifecycle _lifecycle;
+        private readonly IOptionsMonitor<OllamaOptions> _options;
+
+        public SettingsViewModel(OllamaModelCatalog catalog, OllamaLifecycle lifecycle, IOptionsMonitor<OllamaOptions> options)
+        {
+            _catalog = catalog;
+            _lifecycle = lifecycle;
+            _options = options;
+            StatusMessage = "";
+        }
 
         [RelayCommand]
         private async Task LoadModelsAsync()
@@ -127,28 +120,10 @@ namespace MyBet.WinUi.ViewModels
         {
             GuiSettingsFile.SaveModel(App.DataDirectory, SelectedModel!.Name);
             StatusMessage = "";
-            _ = FlashSavedAsync();
+            Saved.Show("Saved");
         }
 
         private bool CanSave() => SelectedModel is not null;
-
-        private async Task FlashSavedAsync()
-        {
-            _savedCts?.Cancel();
-            _savedCts = new CancellationTokenSource();
-            var token = _savedCts.Token;
-
-            IsSavedVisible = true;
-
-            try
-            {
-                await Task.Delay(TimeSpan.FromSeconds(3), token);
-                IsSavedVisible = false;
-            }
-            catch (OperationCanceledException)
-            {
-            }
-        }
 
         private async Task<IReadOnlyList<OllamaModelInfo>?> TryListModelsAsync()
         {
