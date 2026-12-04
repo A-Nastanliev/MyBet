@@ -73,6 +73,7 @@ mybet -f "D:\Slips"       # set the home folder (your screenshots live here)
 mybet -a "C:\Downloads"   # copy images from another folder into the home folder
 mybet -u                  # scan the new screenshots
 mybet -x                  # fix slips in the review queue
+mybet -m qwen2.5vl:7b    # switch to another model
 mybet                     # full summary
 ```
 
@@ -85,6 +86,7 @@ mybet                     # full summary
 | `-y` | `--yes` | Skip the confirmation when `-f` wipes the database |
 | `-s` / `-r` / `-p` | `--stakes` / `--returns` / `--profit` | Show one number: total staked, total returned, or profit (one at a time) |
 | `-w` / `-l` / `-c` | `--won` / `--lost` / `--cashed` | Narrow the stats to won, lost or cashed-out slips (combine freely, they mean "or") |
+| `-m [name]` | `--model` | List the installed Ollama models (the current one is marked), or set the model to use when a name is given. The choice is saved |
 
 Examples:
 
@@ -139,7 +141,13 @@ The database is created and upgraded automatically on every run through EF Core 
 
 ## Configuration
 
-Ollama settings are in `appsettings.json` next to the executable: `BaseUrl`, `Model`, `NumCtx`, `TimeoutMinutes`, `ManageLifecycle`, `ExecutablePath`, `StartupTimeoutSeconds` and `KeepAlive`. Any of them can be overridden with an environment variable, for example:
+Ollama settings are in `appsettings.json` next to the executable: `BaseUrl`, `Model`, `NumCtx`, `TimeoutMinutes`, `ManageLifecycle`, `ExecutablePath`, `StartupTimeoutSeconds` and `KeepAlive`.
+
+They are read in this order, and the last one wins:
+
+1. `appsettings.json`
+2. `cli-settings.json`, which holds the model chosen with `-m`
+3. Environment variables, for example:
 
 ```
 $env:Ollama__Model = "qwen2.5vl:3b"
@@ -153,7 +161,7 @@ $env:Ollama__Model = "qwen2.5vl:3b"
 - The same slip in two screenshots costs two model calls, because the reference comes from the image. It is detected and counted once.
 - Only the layouts the prompt has been tested on are known to work. A new bookmaker layout may need a prompt tweak.
 
-### Structure
+## Structure
 
 ```
 src/
@@ -168,6 +176,6 @@ tests/
 
 Dependencies point inward: `Domain` knows nothing else, `Application` uses only `Domain`, and `Infrastructure` and `Persistence` implement `Application`'s interfaces. The services return result objects and never print or prompt, so another front end can reuse them.
 
-### Model tests and samples
+## Model tests and samples
 
 The model tests send real screenshots to Ollama and compare the five values with hand-written expected files. The real samples contain betting history, so they are not in the repository. See [tests/MyBet.Tests/Samples/README.md](tests/MyBet.Tests/Samples/README.md) for how to add your own, or how to share a synthetic one.

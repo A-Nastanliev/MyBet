@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MyBet.Application;
 using MyBet.Cli;
@@ -11,6 +12,15 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
 {
     ContentRootPath = AppContext.BaseDirectory
 });
+
+builder.Configuration.AddJsonFile(source =>
+{
+    source.Path = CliSettingsFile.PathFor(dataDirectory);
+    source.Optional = true;
+    source.OnLoadException = context => context.Ignore = true;
+    source.ResolveFileProvider();
+});
+builder.Configuration.AddEnvironmentVariables();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);

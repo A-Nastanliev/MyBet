@@ -40,6 +40,7 @@ namespace MyBet.Infrastructure
                 sp.GetRequiredService<ILogger<OllamaLifecycle>>()));
 
             services.AddHttpClient<ISlipExtractor, OllamaSlipExtractor>(ConfigureClient);
+            services.AddHttpClient<OllamaModelCatalog>(ConfigureClient);
 
             return services;
         }

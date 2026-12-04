@@ -97,7 +97,7 @@ namespace MyBet.WinUi.ViewModels
                 Models.Clear();
                 foreach (var model in found) Models.Add(model);
 
-                SelectedModel = Models.FirstOrDefault(m => IsSameModel(m.Name, ActiveModel));
+                SelectedModel = Models.FirstOrDefault(m => m.Matches(ActiveModel));
 
                 StatusMessage = found.Count == 0
                     ? "Ollama is running, but no models are installed."
@@ -118,7 +118,7 @@ namespace MyBet.WinUi.ViewModels
         [RelayCommand(CanExecute = nameof(CanSave))]
         private void Save()
         {
-            GuiSettingsFile.SaveModel(App.DataDirectory, SelectedModel!.Name);
+            ModelSettingsFile.Save(GuiSettingsFile.PathFor(App.DataDirectory), SelectedModel!.Name);
             StatusMessage = "";
             Saved.Show("Saved");
         }
@@ -142,8 +142,5 @@ namespace MyBet.WinUi.ViewModels
             Models.Clear();
             SelectedModel = null;
         }
-
-        private static bool IsSameModel(string installed, string wanted) =>
-            installed == wanted || installed == (wanted.Contains(':') ? wanted : wanted + ":latest");
     }
 }

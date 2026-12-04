@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using MyBet.Application.Abstractions;
 using MyBet.Application.Copy;
 using MyBet.Application.HomeFolder;
@@ -7,6 +8,7 @@ using MyBet.Application.Stats;
 using MyBet.Application.Update;
 using MyBet.Cli.Commands;
 using MyBet.Domain.Enums;
+using MyBet.Infrastructure.Ollama;
 using System.CommandLine;
 
 namespace MyBet.Cli
@@ -33,8 +35,14 @@ namespace MyBet.Cli
             var lost = new Option<bool>("--lost", "-l") { Description = "Include lost slips." };
             var cashed = new Option<bool>("--cashed", "-c") { Description = "Include cashed-out slips." };
 
+            var model = new Option<string?>("--model", "-m")
+            {
+                Description = "Set the Ollama model, or list the installed models when no name is given.",
+                Arity = ArgumentArity.ZeroOrOne
+            };
+
             var root = new RootCommand("MyBet: bet slip analyzer");
-            foreach (var option in new Option[] { folder, update, add, review, yes, stakes, returns, profit, won, lost, cashed })
+            foreach (var option in new Option[] { folder, update, add, review, yes, stakes, returns, profit, won, lost, cashed, model })
                 root.Options.Add(option);
 
             root.Validators.Add(result =>
@@ -48,6 +56,14 @@ namespace MyBet.Cli
             {
                 await using var scope = services.CreateAsyncScope();
                 var sp = scope.ServiceProvider;
+
+                if (parseResult.GetResult(model) is not null)
+                    return await ModelCommand.RunAsync(
+                        sp.GetRequiredService<OllamaModelCatalog>(),
+                        sp.GetRequiredService<OllamaLifecycle>(),
+                        sp.GetRequiredService<IOptionsMonitor<OllamaOptions>>(),
+                        parseResult.GetValue(model), ct);
+
                 await sp.GetRequiredService<IDatabaseManager>().MigrateAsync(ct);
 
                 if (parseResult.GetResult(folder) is not null)
