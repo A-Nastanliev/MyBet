@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Options;
 using MyBet.Infrastructure.Ollama;
+using MyBet.WinUi.Messages;
 using MyBet.WinUi.Settings;
 using System;
 using System.Collections.Generic;
@@ -12,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace MyBet.WinUi.ViewModels
 {
-    public partial class SettingsViewModel : ObservableObject
+    public partial class SettingsViewModel : ObservableObject, IRecipient<IsUpdatingChangedMessage>
     {
         public TransientMessage Saved { get; } = new(TimeSpan.FromSeconds(1));
 
@@ -21,6 +23,13 @@ namespace MyBet.WinUi.ViewModels
         public bool IsOllamaAvailable => !IsOllamaMissing;
 
         private string ActiveModel => _options.CurrentValue.Model;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanEdit))]
+        [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+        public partial bool IsUpdating { get; set; }
+
+        public bool CanEdit => !IsUpdating;
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
@@ -50,7 +59,10 @@ namespace MyBet.WinUi.ViewModels
             _lifecycle = lifecycle;
             _options = options;
             StatusMessage = "";
+            WeakReferenceMessenger.Default.RegisterAll(this);
         }
+
+        public void Receive(IsUpdatingChangedMessage message) => IsUpdating = message.Value;
 
         [RelayCommand]
         private async Task LoadModelsAsync()
@@ -126,7 +138,7 @@ namespace MyBet.WinUi.ViewModels
             Saved.Show("Saved");
         }
 
-        private bool CanSave() => SelectedModel is not null;
+        private bool CanSave() => SelectedModel is not null && !IsUpdating;
 
         private async Task<IReadOnlyList<OllamaModelInfo>?> TryListModelsAsync()
         {

@@ -58,6 +58,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         builder.Services.AddSingleton<ImagePickerService>();
         builder.Services.AddTransient<GalleryViewModel>();
         builder.Services.AddTransient<StatsViewModel>();
+        builder.Services.AddTransient<UpdateViewModel>();
 
         Host = builder.Build();
     }

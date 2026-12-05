@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace MyBet.WinUi.ViewModels
 {
-    public partial class HomeFolderViewModel : ObservableObject
+    public partial class HomeFolderViewModel : ObservableObject, IRecipient<IsUpdatingChangedMessage>
     {
         public TransientMessage Status { get; } = new(TimeSpan.FromSeconds(2));
 
@@ -25,11 +25,15 @@ namespace MyBet.WinUi.ViewModels
         [NotifyPropertyChangedFor(nameof(WipeMessage))]
         public partial WipeRequest? PendingWipe { get; set; }
 
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(CanChangeFolder))]
+        public partial bool IsUpdating { get; set; }
+
         public string DisplayFolder => HomeFolder ?? "Not set";
 
         public bool IsWipePending => PendingWipe is not null;
 
-        public bool CanChangeFolder => !IsWipePending;
+        public bool CanChangeFolder => !IsWipePending && !IsUpdating;
 
         public string WipeMessage => PendingWipe is null
             ? ""
@@ -42,7 +46,10 @@ namespace MyBet.WinUi.ViewModels
         {
             _scopes = scopes;
             _picker = picker;
+            WeakReferenceMessenger.Default.RegisterAll(this);
         }
+
+        public void Receive(IsUpdatingChangedMessage message) => IsUpdating = message.Value;
 
         [RelayCommand]
         private async Task LoadAsync()

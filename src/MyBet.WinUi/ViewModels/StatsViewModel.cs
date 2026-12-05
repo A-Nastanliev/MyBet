@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
+using MyBet.Application.Import;
 using MyBet.Application.Stats;
 using MyBet.Domain.Enums;
 using MyBet.WinUi.Messages;
@@ -12,7 +13,8 @@ using System.Threading.Tasks;
 
 namespace MyBet.WinUi.ViewModels
 {
-    public partial class StatsViewModel : ObservableObject, IRecipient<HomeFolderChangedMessage>
+    public partial class StatsViewModel : ObservableObject, IRecipient<HomeFolderChangedMessage>,
+        IRecipient<IsUpdatingChangedMessage>, IRecipient<ImportResultMessage>
     {
         private static readonly SlipStatus[] AllStatuses = Enum.GetValues<SlipStatus>();
 
@@ -53,6 +55,30 @@ namespace MyBet.WinUi.ViewModels
         public partial int ReviewCount { get; set; }
 
         [ObservableProperty]
+        public partial int TotalCount { get; set; }
+
+        [ObservableProperty]
+        public partial int WonCount { get; set; }
+
+        [ObservableProperty]
+        public partial string WonShare { get; set; }
+
+        [ObservableProperty]
+        public partial int CashedOutCount { get; set; }
+
+        [ObservableProperty]
+        public partial string CashedOutShare { get; set; }
+
+        [ObservableProperty]
+        public partial int LostCount { get; set; }
+
+        [ObservableProperty]
+        public partial string LostShare { get; set; }
+
+        [ObservableProperty]
+        public partial bool IsUpdating { get; set; }
+
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasErrorMessage))]
         public partial string ErrorMessage { get; set; }
 
@@ -70,10 +96,24 @@ namespace MyBet.WinUi.ViewModels
             ShowStaked = ShowReturned = ShowProfit = ShowRoi = true;
             Staked = Returned = Profit = Roi = "–";
             ErrorMessage = "";
+            WonShare = CashedOutShare = LostShare = "";
 
             _isReady = true;
 
-            WeakReferenceMessenger.Default.Register(this);
+            WeakReferenceMessenger.Default.RegisterAll(this);
+        }
+
+        public void Receive(IsUpdatingChangedMessage message)
+        {
+            IsUpdating = message.Value;
+
+            if (!message.Value) _ = RefreshAsync();
+        }
+
+        public void Receive(ImportResultMessage message)
+        {
+            if (message.Value.Outcome is ImportOutcome.Imported or ImportOutcome.NeedsReview)
+                _ = RefreshAsync();
         }
 
         public void Receive(HomeFolderChangedMessage message) => _ = RefreshAsync();
@@ -135,6 +175,18 @@ namespace MyBet.WinUi.ViewModels
             Profit = result.Profit.ToString("+#,##0.00;-#,##0.00;0.00", culture);
             Roi = result.Roi is { } roi ? roi.ToString("+0.0%;-0.0%;0.0%", culture) : "n/a";
             ReviewCount = result.ReviewQueueCount;
+            TotalCount = result.Count;
+            WonCount = result.WonCount;
+            WonShare = Share(result.WonCount, result.Count, culture);
+            CashedOutCount = result.CashedOutCount;
+            CashedOutShare = Share(result.CashedOutCount, result.Count, culture);
+            LostCount = result.LostCount;
+            LostShare = Share(result.LostCount, result.Count, culture);
         }
+
+        private static string Share(int count, int total, CultureInfo culture) =>
+            total == 0
+                ? "No slips"
+                : $"{((double)count / total).ToString("0.0%", culture)} of {total}";
     }
 }

@@ -47,7 +47,7 @@
 
         <GridView Grid.Row="1"
                   ItemsSource="{x:Bind ViewModel.Images}"
-                  SelectionMode="None"
+                  SelectionMode="None" HorizontalAlignment="Center"
                   AutomationProperties.AutomationId="GrdImages">
             <GridView.ItemTemplate>
                 <DataTemplate x:DataType="models:SlipImageItem">

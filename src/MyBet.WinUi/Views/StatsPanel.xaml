@@ -5,7 +5,18 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <StackPanel Spacing="16">
-        <TextBlock Text="Statistics" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="Statistics" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+
+            <ProgressRing Grid.Column="1" Width="16" Height="16"
+                  IsActive="{x:Bind ViewModel.IsUpdating, Mode=OneWay}"
+                  VerticalAlignment="Center" />
+        </Grid>
 
         <StackPanel Spacing="4">
             <TextBlock Text="Slip types"
@@ -15,12 +26,12 @@
                 <CheckBox Content="Won" MinWidth="0"
                           IsChecked="{x:Bind ViewModel.ShowWon, Mode=TwoWay}"
                           AutomationProperties.AutomationId="ChkWon" />
-                <CheckBox Content="Lost" MinWidth="0"
-                          IsChecked="{x:Bind ViewModel.ShowLost, Mode=TwoWay}"
-                          AutomationProperties.AutomationId="ChkLost" />
                 <CheckBox Content="Cashed out" MinWidth="0"
                           IsChecked="{x:Bind ViewModel.ShowCashedOut, Mode=TwoWay}"
                           AutomationProperties.AutomationId="ChkCashedOut" />
+                <CheckBox Content="Lost" MinWidth="0"
+                         IsChecked="{x:Bind ViewModel.ShowLost, Mode=TwoWay}"
+                         AutomationProperties.AutomationId="ChkLost" />
             </StackPanel>
         </StackPanel>
 
@@ -98,16 +109,71 @@
                            AutomationProperties.AutomationId="TxtRoi" />
             </Grid>
 
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="Needs review" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ReviewCount, Mode=OneWay}"
-                           Style="{ThemeResource BodyStrongTextBlockStyle}"
-                           AutomationProperties.AutomationId="TxtReviewCount" />
-            </Grid>
+            <StackPanel Spacing="8" Margin="0,8,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Total" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.TotalCount, Mode=OneWay}"
+                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                               AutomationProperties.AutomationId="TxtTotal" />
+                </Grid>
+
+                <Grid Visibility="{x:Bind ViewModel.ShowWon, Mode=OneWay}"
+                      Background="Transparent"
+                      ToolTipService.ToolTip="{x:Bind ViewModel.WonShare, Mode=OneWay}"
+                      AutomationProperties.HelpText="{x:Bind ViewModel.WonShare, Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Won" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.WonCount, Mode=OneWay}"
+                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                               AutomationProperties.AutomationId="TxtWon" />
+                </Grid>
+
+                <Grid Visibility="{x:Bind ViewModel.ShowCashedOut, Mode=OneWay}"
+                      Background="Transparent"
+                      ToolTipService.ToolTip="{x:Bind ViewModel.CashedOutShare, Mode=OneWay}"
+                      AutomationProperties.HelpText="{x:Bind ViewModel.CashedOutShare, Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Cashed out" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.CashedOutCount, Mode=OneWay}"
+                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                               AutomationProperties.AutomationId="TxtCashedOut" />
+                </Grid>
+
+                <Grid Visibility="{x:Bind ViewModel.ShowLost, Mode=OneWay}"
+                      Background="Transparent"
+                      ToolTipService.ToolTip="{x:Bind ViewModel.LostShare, Mode=OneWay}"
+                      AutomationProperties.HelpText="{x:Bind ViewModel.LostShare, Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Lost" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.LostCount, Mode=OneWay}"
+                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                               AutomationProperties.AutomationId="TxtLost" />
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Needs review" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ReviewCount, Mode=OneWay}"
+                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                               AutomationProperties.AutomationId="TxtReviewCount" />
+                </Grid>
+            </StackPanel>
         </StackPanel>
 
         <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"

@@ -48,6 +48,7 @@
                 <ComboBox Grid.Column="0" Header="Vision model"
                           HorizontalAlignment="Stretch"
                           PlaceholderText="No model selected"
+                          IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
                           ItemsSource="{x:Bind ViewModel.Models}"
                           SelectedItem="{x:Bind ViewModel.SelectedModel, Mode=TwoWay}"
                           AutomationProperties.AutomationId="CmbModel">
@@ -61,6 +62,7 @@
                 <Button Grid.Column="1" VerticalAlignment="Bottom"
                         Background="Transparent"
                         BorderBrush="Transparent"
+                        IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}" 
                         Command="{x:Bind ViewModel.LoadModelsCommand}"
                         AutomationProperties.AutomationId="BtnRefreshModels"
                         AutomationProperties.Name="Refresh model list"
@@ -74,6 +76,11 @@
                        TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        AutomationProperties.AutomationId="TxtSettingsStatus" />
+
+            <TextBlock Text="Locked while an update is running."
+                Visibility="{x:Bind ViewModel.IsUpdating, Mode=OneWay}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                AutomationProperties.AutomationId="TxtSettingsLocked" />
 
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>

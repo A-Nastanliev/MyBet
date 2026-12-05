@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace MyBet.WinUi.ViewModels
 {
-    public partial class GalleryViewModel : ObservableObject, IRecipient<HomeFolderChangedMessage>
+    public partial class GalleryViewModel : ObservableObject, IRecipient<HomeFolderChangedMessage>, IRecipient<IsUpdatingChangedMessage>
     {
         public TransientMessage Status { get; } = new();
 
@@ -36,6 +36,10 @@ namespace MyBet.WinUi.ViewModels
         [ObservableProperty]
         public partial string EmptyMessage { get; set; }
 
+        [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(AddImagesCommand))]
+        public partial bool IsUpdating { get; set; }
+
         private readonly IServiceScopeFactory _scopes;
         private readonly ImagePickerService _picker;
 
@@ -45,8 +49,10 @@ namespace MyBet.WinUi.ViewModels
             _picker = picker;
             EmptyMessage = "";
 
-            WeakReferenceMessenger.Default.Register(this);
+            WeakReferenceMessenger.Default.RegisterAll(this);
         }
+
+        public void Receive(IsUpdatingChangedMessage message) => IsUpdating = message.Value;
 
         public void Receive(HomeFolderChangedMessage message) => _ = ReloadAsync(message.Value);
 
@@ -88,7 +94,7 @@ namespace MyBet.WinUi.ViewModels
             }
         }
 
-        private bool CanAddImages() => HomeFolder is not null;
+        private bool CanAddImages() => HomeFolder is not null && !IsUpdating;
 
         private async Task ReloadAsync(string? folder)
         {
