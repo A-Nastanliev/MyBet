@@ -1,7 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using MyBet.Application.HomeFolder;
+using MyBet.WinUi.Messages;
+using MyBet.WinUi.Models;
 using MyBet.WinUi.Services;
 using System;
 using System.Threading.Tasks;
@@ -109,7 +112,10 @@ namespace MyBet.WinUi.ViewModels
         private void Apply(HomeFolderResult result)
         {
             if (result.Outcome is HomeFolderOutcome.Set or HomeFolderOutcome.Wiped)
+            {
                 HomeFolder = result.Folder;
+                WeakReferenceMessenger.Default.Send(new HomeFolderChangedMessage(result.Folder));
+            }
 
             switch (result.Outcome)
             {

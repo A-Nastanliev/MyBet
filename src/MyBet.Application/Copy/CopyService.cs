@@ -40,6 +40,30 @@ namespace MyBet.Application.Copy
                 return Without(CopyStatus.SourceMissing, fullSource);
             }
 
+            return await CopyIntoAsync(home, files, ct);
+        }
+
+        public async Task<CopyResult> CopyFilesAsync(IEnumerable<string> files, CancellationToken ct = default)
+        {
+            var home = await _settings.GetFolderAsync(ct);
+            if (home is null)
+                return Without(CopyStatus.NoHomeFolder, "");
+
+            if (!Directory.Exists(home))
+                return Without(CopyStatus.HomeFolderMissing, home);
+
+            var images = files
+                .Select(Path.GetFullPath)
+                .Where(ImageExtensions.IsImage)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            return await CopyIntoAsync(home, images, ct);
+        }
+
+        private static async Task<CopyResult> CopyIntoAsync(
+            string home, IReadOnlyList<string> files, CancellationToken ct)
+        {
             var known = await HashesInAsync(home, ct);
             var results = new List<CopyFileResult>();
 

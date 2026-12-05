@@ -15,6 +15,7 @@
     <AssemblyTitle>MyBet</AssemblyTitle>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="Views\GalleryPanel.xaml" />
     <None Remove="Views\HomeFolderPanel.xaml" />
     <None Remove="Views\SettingsPanel.xaml" />
   </ItemGroup>
@@ -56,6 +57,9 @@
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <Page Update="Views\GalleryPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Update="Views\HomeFolderPanel.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

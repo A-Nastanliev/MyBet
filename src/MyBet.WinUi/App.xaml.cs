@@ -55,6 +55,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         builder.Services.AddSingleton<FolderPickerService>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<HomeFolderViewModel>();
+        builder.Services.AddSingleton<ImagePickerService>();
+        builder.Services.AddTransient<GalleryViewModel>();
 
         Host = builder.Build();
     }

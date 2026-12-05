@@ -12,8 +12,8 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
 
         ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
 
         App.Host.Services.GetRequiredService<FolderPickerService>().Attach(AppWindow.Id);
+        App.Host.Services.GetRequiredService<ImagePickerService>().Attach(AppWindow.Id);
     }
 }

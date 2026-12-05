@@ -203,5 +203,31 @@ namespace MyBet.Tests.Application
             Assert.Equal(CopyStatus.HomeFolderMissing, result.Status);
             Assert.Equal(gone, result.Location);
         }
+
+        [Fact]
+        public async Task Picked_files_are_copied_and_non_images_are_ignored()
+        {
+            var a = _source.AddFile("a.png", new byte[] { 1 });
+            var b = _source.AddFile("b.jpg", new byte[] { 2 });
+            var notes = _source.AddFile("notes.txt", new byte[] { 3 });
+
+            var result = await _service.CopyFilesAsync(new[] { a, b, notes });
+
+            Assert.Equal(CopyStatus.Done, result.Status);
+            Assert.Equal(2, result.CountOf(CopyOutcome.Copied));
+            Assert.False(File.Exists(InHome("notes.txt")));
+        }
+
+        [Fact]
+        public async Task Picked_files_with_the_same_content_are_copied_once()
+        {
+            var a = _source.AddFile("a.png", new byte[] { 1 });
+            var b = _source.AddFile("b.png", new byte[] { 1 });
+
+            var result = await _service.CopyFilesAsync(new[] { a, b });
+
+            Assert.Equal(1, result.CountOf(CopyOutcome.Copied));
+            Assert.Equal(1, result.CountOf(CopyOutcome.SkippedSameContent));
+        }
     }
 }
