@@ -16,8 +16,5 @@ namespace MyBet.WinUi.Views
 
             Loaded += async (_, _) => await ViewModel.LoadCommand.ExecuteAsync(null);
         }
-
-        public static Visibility BoolToVisibility(bool value) =>
-            value ? Visibility.Visible : Visibility.Collapsed;
     }
 }

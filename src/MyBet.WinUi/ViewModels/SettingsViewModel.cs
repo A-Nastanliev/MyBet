@@ -34,7 +34,10 @@ namespace MyBet.WinUi.ViewModels
         public partial bool IsOllamaMissing { get; set; }
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasStatusMessage))]
         public partial string StatusMessage { get; set; }
+
+        public bool HasStatusMessage => !string.IsNullOrEmpty(StatusMessage);
 
         private const string OllamaDownloadUrl = "https://ollama.com/download";
         private readonly OllamaModelCatalog _catalog;
