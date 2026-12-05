@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="MyBet.WinUi.Views.StatsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Spacing="16">
+        <TextBlock Text="Statistics" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Slip types"
+                       Style="{ThemeResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <StackPanel Orientation="Horizontal" Spacing="24">
+                <CheckBox Content="Won" MinWidth="0"
+                          IsChecked="{x:Bind ViewModel.ShowWon, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="ChkWon" />
+                <CheckBox Content="Lost" MinWidth="0"
+                          IsChecked="{x:Bind ViewModel.ShowLost, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="ChkLost" />
+                <CheckBox Content="Cashed out" MinWidth="0"
+                          IsChecked="{x:Bind ViewModel.ShowCashedOut, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="ChkCashedOut" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock Text="Figures"
+                       Style="{ThemeResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <CheckBox Grid.Row="0" Grid.Column="0" Content="Staked" MinWidth="0"
+                          IsChecked="{x:Bind ViewModel.ShowStaked, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="ChkStaked" />
+                <CheckBox Grid.Row="0" Grid.Column="1" Content="Returned" MinWidth="0"
+                          IsChecked="{x:Bind ViewModel.ShowReturned, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="ChkReturned" />
+                <CheckBox Grid.Row="1" Grid.Column="0" Content="Profit" MinWidth="0"
+                          IsChecked="{x:Bind ViewModel.ShowProfit, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="ChkProfit" />
+                <CheckBox Grid.Row="1" Grid.Column="1" Content="ROI" MinWidth="0"
+                          IsChecked="{x:Bind ViewModel.ShowRoi, Mode=TwoWay}"
+                          AutomationProperties.AutomationId="ChkRoi" />
+            </Grid>
+        </StackPanel>
+
+        <StackPanel Spacing="8">
+            <Grid Visibility="{x:Bind ViewModel.ShowStaked, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Staked" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Staked, Mode=OneWay}"
+                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                           AutomationProperties.AutomationId="TxtStaked" />
+            </Grid>
+
+            <Grid Visibility="{x:Bind ViewModel.ShowReturned, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Returned" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Returned, Mode=OneWay}"
+                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                           AutomationProperties.AutomationId="TxtReturned" />
+            </Grid>
+
+            <Grid Visibility="{x:Bind ViewModel.ShowProfit, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Profit" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Profit, Mode=OneWay}"
+                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                           AutomationProperties.AutomationId="TxtProfit" />
+            </Grid>
+
+            <Grid Visibility="{x:Bind ViewModel.ShowRoi, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="ROI" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Roi, Mode=OneWay}"
+                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                           AutomationProperties.AutomationId="TxtRoi" />
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Needs review" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ReviewCount, Mode=OneWay}"
+                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                           AutomationProperties.AutomationId="TxtReviewCount" />
+            </Grid>
+        </StackPanel>
+
+        <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                   Visibility="{x:Bind ViewModel.HasErrorMessage, Mode=OneWay}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="TxtStatsError" />
+    </StackPanel>
+</UserControl>

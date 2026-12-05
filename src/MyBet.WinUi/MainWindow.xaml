@@ -56,13 +56,15 @@
                 </Border>
             </Grid>
 
-            <Border Grid.Row="0" Grid.Column="1" Padding="16"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{ThemeResource OverlayCornerRadius}" />
+        <Border Grid.Row="0" Grid.Column="1" Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <views:StatsPanel />
+            </Border>
 
-            <Border Grid.Row="1" Grid.Column="1" Padding="16"
+        <Border Grid.Row="1" Grid.Column="1" Padding="16"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"

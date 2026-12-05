@@ -18,6 +18,7 @@
     <None Remove="Views\GalleryPanel.xaml" />
     <None Remove="Views\HomeFolderPanel.xaml" />
     <None Remove="Views\SettingsPanel.xaml" />
+    <None Remove="Views\StatsPanel.xaml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -58,6 +59,9 @@
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <Page Update="Views\StatsPanel.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Update="Views\GalleryPanel.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
