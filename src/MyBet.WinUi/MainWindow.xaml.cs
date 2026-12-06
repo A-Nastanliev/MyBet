@@ -15,5 +15,6 @@ public sealed partial class MainWindow : Window
 
         App.Host.Services.GetRequiredService<FolderPickerService>().Attach(AppWindow.Id);
         App.Host.Services.GetRequiredService<ImagePickerService>().Attach(AppWindow.Id);
+        App.Host.Services.GetRequiredService<DialogService>().Attach(this);
     }
 }

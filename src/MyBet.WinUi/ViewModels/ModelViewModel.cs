@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Options;
 using MyBet.Infrastructure.Ollama;
 using MyBet.WinUi.Messages;
+using MyBet.WinUi.Models;
 using MyBet.WinUi.Settings;
 using System;
 using System.Collections.Generic;
@@ -14,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace MyBet.WinUi.ViewModels
 {
-    public partial class SettingsViewModel : ObservableObject, IRecipient<IsUpdatingChangedMessage>
+    public partial class ModelViewModel : ObservableObject, IRecipient<IsUpdatingChangedMessage>
     {
         public TransientMessage Saved { get; } = new(TimeSpan.FromSeconds(1));
 
@@ -26,13 +27,11 @@ namespace MyBet.WinUi.ViewModels
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanEdit))]
-        [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
         public partial bool IsUpdating { get; set; }
 
         public bool CanEdit => !IsUpdating;
 
         [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
         public partial OllamaModelInfo? SelectedModel { get; set; }
 
         [ObservableProperty]
@@ -52,8 +51,9 @@ namespace MyBet.WinUi.ViewModels
         private readonly OllamaModelCatalog _catalog;
         private readonly OllamaLifecycle _lifecycle;
         private readonly IOptionsMonitor<OllamaOptions> _options;
+        private bool _isPopulating;
 
-        public SettingsViewModel(OllamaModelCatalog catalog, OllamaLifecycle lifecycle, IOptionsMonitor<OllamaOptions> options)
+        public ModelViewModel(OllamaModelCatalog catalog, OllamaLifecycle lifecycle, IOptionsMonitor<OllamaOptions> options)
         {
             _catalog = catalog;
             _lifecycle = lifecycle;
@@ -63,6 +63,22 @@ namespace MyBet.WinUi.ViewModels
         }
 
         public void Receive(IsUpdatingChangedMessage message) => IsUpdating = message.Value;
+
+        partial void OnSelectedModelChanged(OllamaModelInfo? value)
+        {
+            if (_isPopulating || value is null || IsUpdating) return;
+
+            try
+            {
+                ModelSettingsFile.Save(GuiSettingsFile.PathFor(App.DataDirectory), value.Name);
+                StatusMessage = "";
+                Saved.Show("Saved");
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Couldn't save the model: {ex.Message}";
+            }
+        }
 
         [RelayCommand]
         private async Task LoadModelsAsync()
@@ -109,10 +125,18 @@ namespace MyBet.WinUi.ViewModels
                     return;
                 }
 
-                Models.Clear();
-                foreach (var model in found) Models.Add(model);
+                _isPopulating = true;
+                try
+                {
+                    Models.Clear();
+                    foreach (var model in found) Models.Add(model);
 
-                SelectedModel = Models.FirstOrDefault(m => m.Matches(ActiveModel));
+                    SelectedModel = Models.FirstOrDefault(m => m.Matches(ActiveModel));
+                }
+                finally
+                {
+                    _isPopulating = false;
+                }
 
                 StatusMessage = found.Count == 0
                     ? "Ollama is running, but no models are installed."
@@ -130,16 +154,6 @@ namespace MyBet.WinUi.ViewModels
         private async Task OpenDownloadPageAsync() =>
             await Windows.System.Launcher.LaunchUriAsync(new Uri(OllamaDownloadUrl));
 
-        [RelayCommand(CanExecute = nameof(CanSave))]
-        private void Save()
-        {
-            ModelSettingsFile.Save(GuiSettingsFile.PathFor(App.DataDirectory), SelectedModel!.Name);
-            StatusMessage = "";
-            Saved.Show("Saved");
-        }
-
-        private bool CanSave() => SelectedModel is not null && !IsUpdating;
-
         private async Task<IReadOnlyList<OllamaModelInfo>?> TryListModelsAsync()
         {
             try
@@ -154,8 +168,16 @@ namespace MyBet.WinUi.ViewModels
 
         private void ClearModels()
         {
-            Models.Clear();
-            SelectedModel = null;
+            _isPopulating = true;
+            try
+            {
+                Models.Clear();
+                SelectedModel = null;
+            }
+            finally
+            {
+                _isPopulating = false;
+            }
         }
     }
 }

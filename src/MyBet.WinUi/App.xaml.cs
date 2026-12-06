@@ -52,10 +52,13 @@ public partial class App : Microsoft.UI.Xaml.Application
 
         builder.Services.AddHttpClient<OllamaModelCatalog>((sp, client) =>
             client.BaseAddress = new Uri(sp.GetRequiredService<IOptions<OllamaOptions>>().Value.BaseUrl));
+
+        builder.Services.AddSingleton<DialogService>();
         builder.Services.AddSingleton<FolderPickerService>();
-        builder.Services.AddTransient<SettingsViewModel>();
-        builder.Services.AddTransient<HomeFolderViewModel>();
         builder.Services.AddSingleton<ImagePickerService>();
+
+        builder.Services.AddTransient<ModelViewModel>();
+        builder.Services.AddTransient<HomeFolderViewModel>();
         builder.Services.AddTransient<GalleryViewModel>();
         builder.Services.AddTransient<StatsViewModel>();
         builder.Services.AddTransient<UpdateViewModel>();

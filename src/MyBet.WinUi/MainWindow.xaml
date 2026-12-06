@@ -36,18 +36,13 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0" VerticalAlignment="Bottom"
-                    Width="44" Height="44"
-                    AutomationProperties.AutomationId="BtnSettings"
-                    AutomationProperties.Name="Settings"
-                    ToolTipService.ToolTip="Settings">
-                    <FontIcon Glyph="&#xE713;" />
-                    <Button.Flyout>
-                        <Flyout Placement="TopEdgeAlignedLeft">
-                            <views:SettingsPanel />
-                        </Flyout>
-                    </Button.Flyout>
-                </Button>
+                <Border Grid.Column="0" Padding="16"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{ThemeResource OverlayCornerRadius}">
+                    <views:ModelPanel/>
+                </Border>
 
                 <Border Grid.Column="1" Padding="16"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"

@@ -20,32 +20,22 @@ namespace MyBet.WinUi.ViewModels
         public partial string? HomeFolder { get; set; }
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsWipePending))]
-        [NotifyPropertyChangedFor(nameof(CanChangeFolder))]
-        [NotifyPropertyChangedFor(nameof(WipeMessage))]
-        public partial WipeRequest? PendingWipe { get; set; }
-
-        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(CanChangeFolder))]
         public partial bool IsUpdating { get; set; }
 
         public string DisplayFolder => HomeFolder ?? "Not set";
 
-        public bool IsWipePending => PendingWipe is not null;
-
-        public bool CanChangeFolder => !IsWipePending && !IsUpdating;
-
-        public string WipeMessage => PendingWipe is null
-            ? ""
-            : $"Switching to {PendingWipe.NewFolder} clears the database.";
+        public bool CanChangeFolder => !IsUpdating;
 
         private readonly IServiceScopeFactory _scopes;
         private readonly FolderPickerService _picker;
+        private readonly DialogService _dialogs;
 
-        public HomeFolderViewModel(IServiceScopeFactory scopes, FolderPickerService picker)
+        public HomeFolderViewModel(IServiceScopeFactory scopes, FolderPickerService picker, DialogService dialogs)
         {
             _scopes = scopes;
             _picker = picker;
+            _dialogs = dialogs;
             WeakReferenceMessenger.Default.RegisterAll(this);
         }
 
@@ -76,8 +66,18 @@ namespace MyBet.WinUi.ViewModels
 
                 if (result.Outcome == HomeFolderOutcome.ConfirmationRequired)
                 {
-                    PendingWipe = new WipeRequest(picked, await folders.GetAsync() ?? "", result.Folder);
-                    return;
+                    var confirmed = await _dialogs.ConfirmAsync(
+                        "Clear the database?",
+                        $"Switching to {result.Folder} clears the database.",
+                        "Clear database and switch");
+
+                    if (!confirmed)
+                    {
+                        Status.Show("Cancelled. The home folder was not changed.");
+                        return;
+                    }
+
+                    result = await folders.SetAsync(picked, wipeConfirmed: true);
                 }
 
                 Apply(result);
@@ -86,34 +86,6 @@ namespace MyBet.WinUi.ViewModels
             {
                 Status.Show($"Couldn't change the home folder: {ex.Message}", sticky: true);
             }
-        }
-
-        [RelayCommand]
-        private async Task ConfirmWipeAsync()
-        {
-            if (PendingWipe is null) return;
-
-            var picked = PendingWipe.Picked;
-            PendingWipe = null;
-
-            try
-            {
-                await using var scope = _scopes.CreateAsyncScope();
-                var folders = scope.ServiceProvider.GetRequiredService<HomeFolderService>();
-
-                Apply(await folders.SetAsync(picked, wipeConfirmed: true));
-            }
-            catch (Exception ex)
-            {
-                Status.Show($"Couldn't change the home folder: {ex.Message}", sticky: true);
-            }
-        }
-
-        [RelayCommand]
-        private void CancelWipe()
-        {
-            PendingWipe = null;
-            Status.Show("Cancelled. The home folder was not changed.");
         }
 
         private void Apply(HomeFolderResult result)

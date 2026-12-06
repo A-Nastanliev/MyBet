@@ -13,11 +13,11 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
     <AssemblyTitle>MyBet</AssemblyTitle>
+    <AssemblyName>MyBet</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Views\GalleryPanel.xaml" />
     <None Remove="Views\HomeFolderPanel.xaml" />
-    <None Remove="Views\SettingsPanel.xaml" />
     <None Remove="Views\StatsPanel.xaml" />
     <None Remove="Views\UpdatePanel.xaml" />
   </ItemGroup>
@@ -72,7 +72,7 @@
     <Page Update="Views\HomeFolderPanel.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Update="Views\SettingsPanel.xaml">
+    <Page Update="Views\ModelPanel.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

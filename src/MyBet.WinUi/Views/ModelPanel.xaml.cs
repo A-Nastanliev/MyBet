@@ -4,13 +4,13 @@ using MyBet.WinUi.ViewModels;
 
 namespace MyBet.WinUi.Views
 {
-    public sealed partial class SettingsPanel : UserControl
+    public sealed partial class ModelPanel : UserControl
     {
-        public SettingsViewModel ViewModel { get; }
+        public ModelViewModel ViewModel { get; }
 
-        public SettingsPanel()
+        public ModelPanel()
         {
-            ViewModel = App.Host.Services.GetRequiredService<SettingsViewModel>();
+            ViewModel = App.Host.Services.GetRequiredService<ModelViewModel>();
             InitializeComponent();
 
             Loaded += async (_, _) => await ViewModel.LoadModelsCommand.ExecuteAsync(null);
