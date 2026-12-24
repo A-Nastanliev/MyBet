@@ -173,6 +173,16 @@
                                Style="{ThemeResource BodyStrongTextBlockStyle}"
                                AutomationProperties.AutomationId="TxtReviewCount" />
                 </Grid>
+
+                <Button HorizontalAlignment="Stretch"
+                        Command="{x:Bind ViewModel.OpenReviewCommand}"
+                        Visibility="{x:Bind ViewModel.HasReviewItems, Mode=OneWay}"
+                        AutomationProperties.AutomationId="BtnReview">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE70F;" FontSize="16" />
+                        <TextBlock Text="Review" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </StackPanel>
 

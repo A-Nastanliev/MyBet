@@ -46,7 +46,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         builder.Configuration.AddEnvironmentVariables();
 
         builder.Services.AddApplication();
-        builder.Services.AddInfrastructure(builder.Configuration);  
+        builder.Services.AddInfrastructure(builder.Configuration);
         builder.Services.AddUserSettings(DataDirectory);
         builder.Services.AddPersistence(Path.Combine(DataDirectory, "mybet.db"));
 
@@ -62,6 +62,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         builder.Services.AddTransient<GalleryViewModel>();
         builder.Services.AddTransient<StatsViewModel>();
         builder.Services.AddTransient<UpdateViewModel>();
+        builder.Services.AddTransient<ReviewViewModel>();
 
         Host = builder.Build();
     }

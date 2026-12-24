@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace MyBet.WinUi.ViewModels
 {
     public partial class StatsViewModel : ObservableObject, IRecipient<HomeFolderChangedMessage>,
-        IRecipient<IsUpdatingChangedMessage>, IRecipient<ImportResultMessage>
+        IRecipient<IsUpdatingChangedMessage>, IRecipient<ImportResultMessage>, IRecipient<ReviewClosedMessage>
     {
         private static readonly SlipStatus[] AllStatuses = Enum.GetValues<SlipStatus>();
 
@@ -52,7 +52,10 @@ namespace MyBet.WinUi.ViewModels
         public partial string Roi { get; set; }
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasReviewItems))]
         public partial int ReviewCount { get; set; }
+
+        public bool HasReviewItems => ReviewCount > 0;
 
         [ObservableProperty]
         public partial int TotalCount { get; set; }
@@ -76,6 +79,7 @@ namespace MyBet.WinUi.ViewModels
         public partial string LostShare { get; set; }
 
         [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(OpenReviewCommand))]
         public partial bool IsUpdating { get; set; }
 
         [ObservableProperty]
@@ -118,11 +122,21 @@ namespace MyBet.WinUi.ViewModels
 
         public void Receive(HomeFolderChangedMessage message) => _ = RefreshAsync();
 
+        public void Receive(ReviewClosedMessage message)
+        {
+            if (message.Value) _ = RefreshAsync();
+        }
+
         partial void OnShowWonChanged(bool value) => OnSlipFilterChanged();
 
         partial void OnShowLostChanged(bool value) => OnSlipFilterChanged();
 
         partial void OnShowCashedOutChanged(bool value) => OnSlipFilterChanged();
+
+        [RelayCommand(CanExecute = nameof(CanOpenReview))]
+        private void OpenReview() => WeakReferenceMessenger.Default.Send(new ReviewRequestedMessage(ReviewCount));
+
+        private bool CanOpenReview() => !IsUpdating;
 
         [RelayCommand]
         private async Task RefreshAsync()
